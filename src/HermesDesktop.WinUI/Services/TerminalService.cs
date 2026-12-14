@@ -45,6 +45,10 @@ namespace HermesDesktop.WinUI.Services
                     ProxyTypes.None, string.Empty, 0, string.Empty, string.Empty, authMethods);
 
                 _client = new SshClient(connectionInfo);
+                _client.HostKeyReceived += (sender, args) =>
+                {
+                    args.CanTrust = KnownHostsStore.Default.CheckAndRemember(host, port, args.FingerPrintSHA256);
+                };
                 _client.Connect();
 
                 // Start a shell stream

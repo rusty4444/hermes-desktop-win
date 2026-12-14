@@ -72,19 +72,23 @@ namespace HermesDesktop.WinUI.Services
         }
 
         /// <summary>
+        /// Runs a Python script on the remote host with python3 and returns the raw result.
+        /// The script is base64-encoded so that nothing in it (including user-supplied values
+        /// embedded as string literals) is ever interpreted by the remote shell.
+        /// </summary>
+        public Task<SSHCommandResult> ExecutePythonAsync(string pythonScript)
+        {
+            var scriptBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(pythonScript ?? string.Empty));
+            return ExecuteAsync($"echo '{scriptBase64}' | base64 -d | python3");
+        }
+
+        /// <summary>
         /// Executes a Python script on the remote host and deserializes its JSON stdout.
         /// Uses base64 encoding to avoid quoting issues with embedded quotes/special chars.
         /// </summary>
         public async Task<T> ExecuteJSONAsync<T>(string pythonScript)
         {
-            // Encode the script as base64 to avoid shell quoting nightmares
-            var scriptBytes = Encoding.UTF8.GetBytes(pythonScript);
-            var scriptBase64 = Convert.ToBase64String(scriptBytes);
-
-            // Pipe the base64-decoded script to python3 on the remote host
-            var command = $"echo '{scriptBase64}' | base64 -d | python3";
-
-            var result = await ExecuteAsync(command);
+            var result = await ExecutePythonAsync(pythonScript);
 
             if (result.ExitCode != 0)
             {
@@ -231,11 +235,10 @@ namespace HermesDesktop.WinUI.Services
 
             _client = new SshClient(connectionInfo);
 
-            // Register host key callback for first-time connections
+            // Trust on first use: remember the host key and refuse a different one later.
             _client.HostKeyReceived += (sender, args) =>
             {
-                // Auto-accept unknown host keys (TOFU)
-                args.CanTrust = true;
+                args.CanTrust = KnownHostsStore.Default.CheckAndRemember(host, port, args.FingerPrintSHA256);
             };
 
             _client.Connect();

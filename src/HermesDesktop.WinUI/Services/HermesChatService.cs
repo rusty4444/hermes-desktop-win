@@ -38,7 +38,7 @@ namespace HermesDesktop.WinUI.Services
             var pyYolo = autoApproveCommands ? "True" : "False";
 
             var pythonScript = @"
-import json, os, pathlib, subprocess, selectors, time, shutil
+import json, os, pathlib, re, subprocess, selectors, sys, time, shutil
 
 prompt = " + pyPrompt + @"
 session_id = " + pySessionId + @"
@@ -152,13 +152,12 @@ try:
     new_session_id = session_id if session_id else None
     if not new_session_id and stdout:
         # Hermes sometimes outputs session_id in a recognizable format
-        import re
-        m = re.search(r'session[_-]?id[:\\s]+([a-zA-Z0-9_-]+)', stdout, re.IGNORECASE)
+        m = re.search(r'session[ _-]?id[:=\s]+([a-zA-Z0-9_-]+)', stdout, re.IGNORECASE)
         if m:
             new_session_id = m.group(1)
 
     print(json.dumps({
-        'ok': exit_code == 0 or not timed_out,
+        'ok': exit_code == 0 and not timed_out,
         'session_id': new_session_id,
         'output': output,
         'stdout': stdout,

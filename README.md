@@ -79,6 +79,10 @@ The app supports two authentication methods per connection profile:
 1. **SSH Key** — Place your private key at `~/.ssh/id_ed25519`, `~/.ssh/id_rsa`, or `~/.ssh/id_ecdsa`
 2. **Password** — Enter password directly in the Settings form
 
+### Host keys
+
+The first time the app connects to a host and port, it saves that server's SSH host key fingerprint to `%LOCALAPPDATA%\HermesDesktop.WinUI\known_hosts`. If the server later presents a different key, the connection is refused. If you've genuinely rebuilt the server or changed its key, delete its line from that file and connect again.
+
 The app will try all available methods. Key-based auth is preferred.
 
 ## Remote Host Requirements
@@ -143,10 +147,10 @@ hermes-desktop-win/
 - No update-check service (macOS uses Sparkle)
 - Terminal uses synchronous read polling (not true PTY streaming)
 
-## License
+## Licence
 
 MIT — see [LICENSE](LICENSE)
 
-## Acknowledgments
+## Acknowledgements
 
 This is a port of the original [hermes-desktop](https://github.com/dodo-reach/hermes-desktop) macOS app by [dodo-reach](https://github.com/dodo-reach). The original uses Swift/SwiftUI with native `ssh` process invocation; this port uses C#/WinUI 3 with SSH.NET.
