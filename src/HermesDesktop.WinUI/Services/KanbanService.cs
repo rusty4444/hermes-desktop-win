@@ -94,7 +94,7 @@ def create_card(lane_id, title, description):
 if __name__ == '__main__':
     create_card(lane_id, title, description)
 ";
-            var result = await _sshTransport.ExecuteAsync(pythonScript);
+            var result = await _sshTransport.ExecutePythonAsync(pythonScript);
             _sshTransport.ValidateSuccessfulExit(result);
         }
 
@@ -150,7 +150,7 @@ def update_card(card_id, lane_id, title, description, has_lane, has_title, has_d
 if __name__ == '__main__':
     update_card(card_id, lane_id, title, description, has_lane, has_title, has_desc)
 ";
-            var result = await _sshTransport.ExecuteAsync(pythonScript);
+            var result = await _sshTransport.ExecutePythonAsync(pythonScript);
             _sshTransport.ValidateSuccessfulExit(result);
         }
 
@@ -185,7 +185,7 @@ def delete_card(card_id):
 if __name__ == '__main__':
     delete_card(card_id)
 ";
-            var result = await _sshTransport.ExecuteAsync(pythonScript);
+            var result = await _sshTransport.ExecutePythonAsync(pythonScript);
             _sshTransport.ValidateSuccessfulExit(result);
         }
     }
